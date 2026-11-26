@@ -1,6 +1,5 @@
-"use client";
 import Link from "next/link";
-import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ArrowUpRight } from "./icons";
 
 type Props = {
@@ -18,33 +17,11 @@ type Props = {
   id?: string;
 };
 
-const MAX = 6;
-
-/** Bento-celle: 3D-tilt (maks 6°) som følger musen, mykt lys og roterende hjørnepil på lenker. */
+/**
+ * Bento-celle: 3D-tilt (maks 6°) som følger musen, mykt lys og roterende hjørnepil på lenker.
+ * Server-komponent – selve tilt-effekten styres av én delt lytter i <TiltLayer />, så cellene ikke trenger hydrering.
+ */
 export function Cell({ children, href, className = "", style, accent, noArrow, tilt = true, as = "div", id, ...rest }: Props) {
-  const ref = useRef<HTMLElement | null>(null);
-
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    if (!tilt || e.pointerType !== "mouse") return;
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    el.style.setProperty("--ry", `${((px - 0.5) * 2 * MAX).toFixed(2)}deg`);
-    el.style.setProperty("--rx", `${(-(py - 0.5) * 2 * MAX).toFixed(2)}deg`);
-    el.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
-    el.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
-    el.dataset.tilting = "true";
-  };
-  const onLeave = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.setProperty("--rx", "0deg");
-    el.style.setProperty("--ry", "0deg");
-    el.dataset.tilting = "false";
-  };
-
   const cls = `cell group/cell block overflow-hidden ${className}`;
   const content = (
     <>
@@ -65,13 +42,9 @@ export function Cell({ children, href, className = "", style, accent, noArrow, t
   if (href) {
     const external = /^https?:/.test(href);
     const common = {
-      ref: (n: HTMLAnchorElement | null) => {
-        ref.current = n;
-      },
       className: cls,
       style,
-      onPointerMove: onMove,
-      onPointerLeave: onLeave,
+      "data-tilt": tilt ? "" : undefined,
       id,
       "aria-label": rest["aria-label"],
     };
@@ -88,13 +61,9 @@ export function Cell({ children, href, className = "", style, accent, noArrow, t
   const Tag = as;
   return (
     <Tag
-      ref={(n: HTMLElement | null) => {
-        ref.current = n;
-      }}
       className={cls}
       style={style}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
+      data-tilt={tilt ? "" : undefined}
       id={id}
       aria-label={rest["aria-label"]}
     >

@@ -5,6 +5,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MotionProvider } from "@/components/ui/MotionProvider";
+import { TiltLayer } from "@/components/ui/TiltLayer";
 import { getMenu } from "@/content/menu";
 import { site } from "@/content/site";
 
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Header menu={menu} />
           <main id="innhold">{children}</main>
           <Footer />
+          <TiltLayer />
         </MotionProvider>
       </body>
     </html>
